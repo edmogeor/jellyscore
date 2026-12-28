@@ -1,3 +1,14 @@
+## [0.4.6.0]
+
+### Maintenance
+
+- Update the bundled Video.js audio player and locale packs from 10.2.0 to 10.10.0.
+- Update CI actions, Prettier, and oxlint.
+
+### Fixed
+
+- Authenticate GitHub API requests for yt-dlp and Deno release metadata in CI to avoid anonymous rate limits during packaging.
+
 ## [0.4.5.0]
 
 ### Maintenance

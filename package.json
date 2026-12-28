@@ -8,11 +8,11 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "oxlint": "1.89.0",
-    "prettier": "3.9.10"
+    "oxlint": "1.99.0",
+    "prettier": "3.10.3"
   },
   "dependencies": {
-    "@videojs/cdn": "10.2.0",
-    "@videojs/html": "10.2.0"
+    "@videojs/cdn": "10.10.0",
+    "@videojs/html": "10.10.0"
   }
 }
