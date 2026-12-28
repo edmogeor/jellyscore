@@ -1,7 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version=${YT_DLP_VERSION:-$(curl --fail --location --retry 3 --silent --show-error https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')}
+github_api() {
+  local auth=()
+  if [ -n "${GH_TOKEN:-}" ]; then
+    auth=(--header "Authorization: Bearer $GH_TOKEN")
+  fi
+  curl --fail --location --retry 3 --silent --show-error "${auth[@]}" "$1"
+}
+
+version=${YT_DLP_VERSION:-}
+if [ -z "$version" ]; then
+  release=$(github_api https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest)
+  version=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])' <<< "$release")
+fi
 output=dist/universal
 mkdir -p "$output"
 dotnet publish Jellyfin.Plugin.JellyScore/Jellyfin.Plugin.JellyScore.csproj -c Release -o "$output" --no-self-contained
@@ -16,7 +28,8 @@ mv "$output/checksums" "$output/SHA2-256SUMS"
 printf '%s\n' "$version" > "$output/yt-dlp-version"
 deno_release="https://api.github.com/repos/denoland/deno/releases/${DENO_VERSION:+tags/$DENO_VERSION}"
 if [ -z "${DENO_VERSION:-}" ]; then deno_release="${deno_release}latest"; fi
-curl --fail --location --retry 3 --silent --show-error "$deno_release" | python3 -c '
+release=$(github_api "$deno_release")
+python3 -c '
 import json, re, sys
 from pathlib import Path
 
@@ -34,7 +47,7 @@ if not re.fullmatch(r"v[0-9.]+", release["tag_name"]) or any(
 output = Path(sys.argv[1])
 (output / "deno-checksums").write_text("\n".join(checksums) + "\n")
 (output / "deno-version").write_text(release["tag_name"] + "\n")
-' "$output"
+' "$output" <<< "$release"
 (
   cd "$output"
   python3 -m zipfile -c ../JellyScore.zip Jellyfin.Plugin.JellyScore.dll yt-dlp-version SHA2-256SUMS deno-version deno-checksums
